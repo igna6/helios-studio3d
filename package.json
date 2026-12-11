@@ -1,0 +1,25 @@
+{
+  "name": "nacho-studio3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "helios-kit dev",
+    "build": "helios-kit build",
+    "check": "helios-kit check",
+    "pack": "helios-kit pack",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@lutastudios/helios-kit": "github:lutastudios/helios-kit",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1"
+  }
+}

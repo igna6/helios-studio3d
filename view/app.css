@@ -1,0 +1,17 @@
+/* Only this screen's layout: colors, letters, buttons, fields and lists come from /_helios/helios.css and follow
+   Helios's style, light or dark. Use its tokens (var(--texto), var(--borde)…) for anything else. */
+.page {
+  height: 100%;
+  overflow: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 760px;
+}
+.add { display: flex; gap: 8px; }
+.add .field { flex: 1; }
+.note { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 14px; }
+.note span { overflow-wrap: anywhere; }
+.note time { flex: none; }
+#error:empty, #empty:empty, #list:empty { display: none; }
