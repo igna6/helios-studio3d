@@ -1,24 +1,60 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8" />
-    <!-- Helios's look (colors, letters, buttons, fields, cards) and its bridge (window.helios). -->
-    <link rel="stylesheet" href="/_helios/helios.css" />
-    <link rel="stylesheet" href="app.css" />
-    <script src="/_helios/helios.js"></script>
-    <script src="app.js" defer></script>
-  </head>
-  <body>
-    <main class="page">
-      <h1 class="sr" id="title"></h1>
-      <form class="add" id="add">
-        <label class="sr" for="text" id="text-label"></label>
-        <input class="field" id="text" autocomplete="off" maxlength="500" />
-        <button class="button" id="add-button" type="submit"></button>
-      </form>
-      <p class="error" id="error" role="alert"></p>
-      <ul class="tableRows" id="list" aria-labelledby="title"></ul>
-      <p class="faint" id="empty"></p>
-    </main>
-  </body>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estudio 3D</title>
+  <link rel="stylesheet" href="/_helios/helios.css" />
+  <link rel="stylesheet" href="./app.css" />
+</head>
+
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div>
+        <h2>Estudio 3D</h2>
+        <p class="muted" id="project-status">Escaneando modelos .glb / .gltf del proyecto...</p>
+      </div>
+      <button id="btn-refresh" class="btn">Actualizar lista</button>
+    </header>
+
+    <div id="error" class="error"></div>
+
+    <section class="grid">
+      <div class="panel">
+        <h3>Modelos en el proyecto</h3>
+        <div id="models-list" class="list"></div>
+      </div>
+
+      <div class="panel" id="detail-panel">
+        <h3 id="detail-title">Seleccioná un modelo</h3>
+        <p class="muted" id="detail-sub">
+          Elegí un archivo de la izquierda para auditar mallas, triángulos y animaciones, o generar su componente R3F.
+        </p>
+
+        <div id="actions-bar" class="actions" hidden>
+          <label class="checkbox">
+            <input type="checkbox" id="chk-pivot" checked />
+            <span>Centrar pivote en base (Y=0)</span>
+          </label>
+          <button id="btn-optimize" class="btn primary">Optimizar + Generar R3F</button>
+        </div>
+
+        <div id="inspect-output" class="output"></div>
+        <div id="r3f-output" class="output" hidden>
+          <div class="code-header">
+            <strong>Componente React Three Fiber (.tsx)</strong>
+            <button id="btn-copy" class="btn">Copiar código</button>
+          </div>
+          <pre><code id="r3f-code"></code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/_helios/helios.js"></script>
+  <script src="./app.js"></script>
+</body>
+
 </html>

@@ -11,6 +11,74 @@ function resolveProjectPath(projectRoot: string, targetPath: string): string {
     : path.resolve(projectRoot, targetPath);
 }
 
+/// 0. Escanear modelos .glb / .gltf del proyecto activo
+const listModels = defineFunction({
+  name: "studio3d_list",
+  nameEs: "estudio3d_listar",
+  risk: "reads",
+  title: {
+    es: "Listar modelos 3D del proyecto",
+    en: "List project 3D models",
+  },
+  description: "Scans the active project directory for .glb and .gltf assets.",
+  input: s.object({
+    id: s.optional(s.string({ description: "Project ID" })),
+    subDir: s.optional(s.string({ description: "Optional subfolder or project path to scan" })),
+  }),
+  async run({ subDir }, ctx) {
+    const ignored = new Set(["node_modules", ".git", "dist", ".helios", ".helios-kit"]);
+
+    function scanDir(targetRoot: string) {
+      const found: Array<{ path: string; name: string; sizeKB: number }> = [];
+      if (!targetRoot || !fs.existsSync(targetRoot)) return found;
+
+      function walk(dir: string) {
+        for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+          if (ignored.has(entry.name)) continue;
+          const full = path.join(dir, entry.name);
+          if (entry.isDirectory()) {
+            walk(full);
+          } else if (/\.(glb|gltf)$/i.test(entry.name)) {
+            const stat = fs.statSync(full);
+            found.push({
+              path: path.relative(targetRoot, full).replace(/\\/g, "/"),
+              name: entry.name,
+              sizeKB: Math.round(stat.size / 1024),
+            });
+          }
+        }
+      }
+
+      walk(targetRoot);
+      found.sort((a, b) => a.path.localeCompare(b.path));
+      return found;
+    }
+
+    let root = ctx.project?.root || "";
+    let baseDir = subDir ? resolveProjectPath(root, subDir) : root;
+    let models = scanDir(baseDir);
+
+    // Fallback: si Helios pasó un proyecto sin modelos, revisar carpetas hermanas en el mismo directorio padre
+    if (models.length === 0 && !subDir && root) {
+      const parentDir = path.dirname(root);
+      if (fs.existsSync(parentDir)) {
+        for (const sibling of fs.readdirSync(parentDir, { withFileTypes: true })) {
+          if (!sibling.isDirectory() || ignored.has(sibling.name)) continue;
+          const candidate = path.join(parentDir, sibling.name);
+          const candidateModels = scanDir(candidate);
+          if (candidateModels.length > 0) {
+            root = candidate;
+            models = candidateModels;
+            break;
+          }
+        }
+      }
+    }
+
+    return { models, scannedRoot: root };
+  },
+});
+
 // 1. Auditar archivo .glb / .gltf sin gastar tokens leyendo el binario
 const inspectModel = defineFunction({
   name: "studio3d_inspect",
@@ -171,8 +239,9 @@ export default defineModule({
     es: "Inspecciona, optimiza y genera modelos 3D con Blender y React Three Fiber.",
     en: "Inspect, optimize, and generate 3D models with Blender and React Three Fiber.",
   },
+  view: "view/index.html",
   permissions: {
     programs: ["blender"],
   },
-  functions: [inspectModel, optimizeAndR3f, runBlender],
+  functions: [listModels, inspectModel, optimizeAndR3f, runBlender],
 });
